@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Podcast Show Notes</title>
+</head>
+<body>
+  <h1>Podcast Show Notes</h1>
+  <form id="jobForm">
+    <input id="title" placeholder="Title" required />
+    <input id="audioSource" placeholder="Audio source" required />
+    <input id="language" placeholder="Language (e.g. hinglish)" required />
+    <button type="submit">Create Job</button>
+  </form>
+  <ul id="jobsList"></ul>
+  <script>
+    async function loadJobs() {
+      const res = await fetch('/api/jobs');
+      const jobs = await res.json();
+      document.getElementById('jobsList').innerHTML = jobs
+        .map(j => `<li>${j.title} - ${j.language} [${j.status}]</li>`)
+        .join('');
+    }
+    document.getElementById('jobForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await fetch('/api/jobs', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('title').value,
+          audioSource: document.getElementById('audioSource').value,
+          language: document.getElementById('language').value
+        })
+      });
+      loadJobs();
+    });
+    loadJobs();
+  </script>
+</body>
+</html>
